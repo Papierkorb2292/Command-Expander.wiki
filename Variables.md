@@ -26,7 +26,7 @@ Running the `/var get kart_minigame_v2:player_amount` command from earlier now, 
 That's probably not that impressive, since your already knew what value you assigned to the variable, so let's instead create a command, which will increase the value of the variable by one every time we call it. Firstly, we need the command for the setting the value again: `var set kart_minigame_v2:player_amount VALUE` and will now input something else for the value, which will, instead of being a fixed value, be the current value of the variable plus 1. This is actually very straightforward: All we need to do, is write the variable name, a plus sign, and the value we wan't to add: `/var set kart_minigame_v2:player_amount kart_minigame_v2:player_amount + 1`. If you want it cleaner, you can wrap the value in parentheses: `/var set kart_minigame_v2:player_amount (kart_minigame_v2:player_amount + 1)`. You can also do other operations, like subtract or multiplication by using the corresponding symbols.<br>
 Like with mathematical expressions, you can add as many operations as you like and also use parentheses to do some operations before others. For example, we can also multiply the value by 2 after increasing it in the same command: `/var set kart_minigame_v2:player_amount (kart_minigame_v2:player_amount + 1) * 2`. The parentheses are needed here, because multiplication would otherwise be evaluated before the addition and thus result in just increasing the value of the variable by two.<br>
 It's also possible to use other variables in these calculations and they can be used multiple times.<br>
-These calculations are called immediate values and there's a whole chapter for them [here](#immediate-values), but I'll also explain a bit more about them later in the introduction.
+These calculations are called immediate values, any immediate value can be used with the `/var get` command and there's a whole chapter for them [here](#immediate-values), but I'll also explain a bit more about them later in the introduction.
 <br>
 <br>
 <br>
@@ -36,7 +36,7 @@ We can now increase and decrease the player amount, but the variable is still mo
 
 To use a variable in a JSON Text, the `variable` property can be used, which specifies an immediate value. This JSON Text will display the value of our `kart_minigame_v2:player_amount` variable: `{"variable":"kart_minigame_v2:player_amount"}`. It can be nicely displayed in the actionbar like so: `/title @a actionbar [{"text":"There is/are currently "},{"variable":"kart_minigame_v2:player_amount"}, {"text":" player(s)"}]`, which will show the player the following text: "There is/are currently 0 player(s)" (the number would be different when other values are stored in the variable).
 
-This JSON Text also supports the `separator` property, which works like when displaying NBT in JSON Text, in case the immediate value returns multiple results (which I'll explain later more about).
+This JSON Text also supports the `separator` property, which works like when displaying NBT in JSON Text, in case the immediate value returns multiple results (which I'll explain more about later).
 
 ## Type lowering
 
@@ -58,7 +58,7 @@ If for example we want to run a command once the amount of players has reached t
 ## Lists and streams
 
 Let's say we want to also have a list of all the players that are currently taking part in the minigame. The `entity` variable type can store the UUID of any entity, but it can only save one entity at a time. This is where the `list` type comes into play, because it can store any amount of values. We also have to specify, which type will be saved in that list, which is done by adding the type (`entity`) in angle brackets: `list<entity>`.<br>
-The following commands adds a variable of that type with the id `kart_minigame_v2:players`: `/var add kart_minigame_v2:players list<entity>`
+The following command adds a variable of that type with the id `kart_minigame_v2:players`: `/var add kart_minigame_v2:players list<entity>`
 
 Suppose we want to put all players (`@a`) into that list. If we use that selector in the immediate value it will, since it doesn't have a limit=1 filter, return something called a stream, which means it will return multiple values at the same time (the players).<br>
 A stream in an immediate value can be of any type and it's also possible to do operations on it. If we have a stream in one operand and the other operand is a single value, the operation will be done for every value in that stream. If we have streams in multiple operands, the operation will be done, until one stream no longer has any next values. The `execute if|unless var` uses the `any|all` option to decide, whether only a single value has to match the condition or all values of it have to match the condition.
