@@ -10,20 +10,20 @@ Every variable has a type that describes the kind of data, which will be stored 
 
 ## Adding a variable
 
-To add a variable, use the `/var add <Name> <Type>` command. A variable name is a unique namespaced id, where the first letter of the namespace or path can be any letter from A to Z (lower or upper case), the symbol $ or an underscore, and all following letters can be one of the already mentioned symbols, a dot or a digit from 0 to 9.<br>
+To add a variable, use the `/var add NAME TYPE` command. A variable name is a unique namespaced id, where the first letter of the namespace or path can be any letter from A to Z (lower or upper case), the symbol $ or an underscore, and all following letters can be one of the already mentioned symbols, a dot or a digit from 0 to 9.<br>
 An example name is: `kart_minigame_v2:player_amount` (Note that if the namespace is omitted (`players`), it'll default to `minecraft`)<br>
-Let's insert that example name in the already mentioned command: `/var add kart_minigame_v2:player_amount <Type>`
+Let's insert that example name in the already mentioned command: `/var add kart_minigame_v2:player_amount TYPE`
 
 This variable is supposed to store the amount of players, who are currently taking part in the minigame. We can use the type `int`, which stores a whole number from -2,147,483,648 to 2,147,483,647: `/var add kart_minigame_v2:player_amount int`. The command is now ready to be executed and will print the following: `Successfully added variable 'kart_minigame_v2:player_amount'`.
 
 ## Looking at the value of a variable
 
-We can look at the current value of the variable using the `/var get` command. This command can do much more than just getting the value of a variable, but for now we can just add the variable name at the end (`/var get kart_minigame_v2:player_amount`) to get the current value, which is `null`, since we haven't assigned anything to it yet. To assign a value, we can use the `/var set <Target location> <Value>` command and use the variable's name as the target: `/var set kart_minigame_v2:player_amount <Value>`. `<Value>` can just be replaced with the number that we want to assign, like `0`: `/var set kart_minigame_v2:player_amount 0`.<br>
-Running the `/var get kart_minigame_v2:player_amount` from earlier now, will give you the value that you just assigned to it.
+We can look at the current value of the variable using the `/var get` command. This command can do much more than just getting the value of a variable, but for now we can just add the variable name at the end (`/var get kart_minigame_v2:player_amount`) to get the current value, which is `null`, since we haven't assigned anything to it yet. To assign a value, we can use the `/var set <Target location> <Value>` command and use the variable's name as the target: `/var set kart_minigame_v2:player_amount VALUE`. `VALUE` can just be replaced with the number that we want to assign, like `0`: `/var set kart_minigame_v2:player_amount 0`.<br>
+Running the `/var get kart_minigame_v2:player_amount` command from earlier now, will give you the value that you just assigned to it.
 
 ## Doing basic calculations with variables
 
-That's probably not that impress, since your already knew what value you assigned to the variable, so let's instead create a command, which'll increase the value of the variable by one every time we call it. Firstly, we need the command for the setting the value again: `var set kart_minigame_v2:player_amount <Value>` and will now input something else for the value, which'll, instead of being a fixed value, be the current value of the variable plus 1. This is actually very straightforward: All we need to do, is write the variable name, a plus sign, and the value we wan't to add: `/var set kart_minigame_v2:player_amount kart_minigame_v2:player_amount + 1`. If you want it cleaner, you can wrap the value in parentheses: `/var set kart_minigame_v2:player_amount (kart_minigame_v2:player_amount + 1)`. You can also do other operations, like subtract or multiplication by using the corresponding symbols.<br>
+That's probably not that impressive, since your already knew what value you assigned to the variable, so let's instead create a command, which will increase the value of the variable by one every time we call it. Firstly, we need the command for the setting the value again: `var set kart_minigame_v2:player_amount VALUE` and will now input something else for the value, which will, instead of being a fixed value, be the current value of the variable plus 1. This is actually very straightforward: All we need to do, is write the variable name, a plus sign, and the value we wan't to add: `/var set kart_minigame_v2:player_amount kart_minigame_v2:player_amount + 1`. If you want it cleaner, you can wrap the value in parentheses: `/var set kart_minigame_v2:player_amount (kart_minigame_v2:player_amount + 1)`. You can also do other operations, like subtract or multiplication by using the corresponding symbols.<br>
 Like with mathematical expressions, you can add as many operations as you like and also use parentheses to do some operations before others. For example, we can also multiply the value by 2 after increasing it in the same command: `/var set kart_minigame_v2:player_amount (kart_minigame_v2:player_amount + 1) * 2`. The parentheses are needed here, because multiplication would otherwise be evaluated before the addition and thus result in just increasing the value of the variable by two.<br>
 It's also possible to use other variables in these calculations and they can be used multiple times.<br>
 These calculations are called immediate values and there's a whole chapter for them [here](#immediate-values), but I'll also explain a bit more about them later in the introduction.
@@ -47,15 +47,24 @@ Theres a specific order for type lowering such that for example the `int` type w
 ## Conditions with variables
 
 Of course it's important to be able to conditionally run a command depending on the value of a variable. This can be done with `execute if|unless var ...`. This command first expects an immediate value, whose value will be tested. It then has two options (`any` and `all`), which will only become relevant later with multiple results of an immediate value; for now, both do the same. Afterwards, there are three different tests that can be done:
-- `match <Immediate Value>` this checks whether the result of the first immediate value is equal to the result of the second
-- `of_type <Type>` this checks whether the result of the immediate value is of the specified type, this includes if the result can be lowered to the specified type
-- `in_range <Range>` this checks whether the double value of the result of the immediate value is in the specified range
+- `match VALUE` this checks whether the result of the first immediate value is equal to the result of the second
+- `of_type TYPE` this checks whether the result of the immediate value is of the specified type, this includes if the result can be lowered to the specified type
+- `in_range RANGE` this checks whether the double value of the result of the immediate value is in the specified range
 
 Afterwards, the `execute` command can continue like normal.
 
-## Lists
+If for example we want to run a command once the amount of players has reached ten, that can be done like so: ´execute if var kart_minigame_v2:player_amount any match 10`.
 
-TODO (Including streams in immediate values)
+## Lists and streams
+
+Let's say we want to also have a list of all the players that are currently taking part in the minigame. The `entity` variable type can store the UUID of any entity, but it can only save one player at a time. This is where the `list` type comes into play, because it can store any amount of values. We also have to specify, which type will be saved in that list, which is done by adding the type (`entity`) in angle brackets: `list<entity>`.<br>
+The following commands adds a variable of that type with the id `kart_minigame_v2:players`: `/var add kart_minigame_v2:players list<entity>`
+
+Suppose we want to put all players (`@a`) into that list. If we use that selector in the immediate value it will, since it doesn't have a limit=1 filter, return something called a stream, which means it will return multiple values at the same time (the players).<br>
+A stream in an immediate value can be of any type and it's also possible to do operations on it. If we have a stream in one operand and the other operand is a single value, the operation will be done for every value in that stream. If we have streams in multiple operands, the operation will be done, until one stream no longer has any next values. The `execute if|unless var` uses the `any|all` option to decide, whether only a single value has to match the condition or all values of it have to match the condition.
+
+It's not possible to directly assign that stream to our list variable. Instead, we need to put all values of the stream in a list first by using the `collect` function. This is done by first typing `collect` and then putting the parameter, `@a`, in parentheses after it: `collect(@a)`<br>
+That value can now be assigned to the variable and will update it to a list of all players, who are currently in the world.
 
 # Variable Types
 TODO
