@@ -57,7 +57,7 @@ If for example we want to run a command once the amount of players has reached t
 
 ## Lists and streams
 
-Let's say we want to also have a list of all the players that are currently taking part in the minigame. The `entity` variable type can store the UUID of any entity, but it can only save one player at a time. This is where the `list` type comes into play, because it can store any amount of values. We also have to specify, which type will be saved in that list, which is done by adding the type (`entity`) in angle brackets: `list<entity>`.<br>
+Let's say we want to also have a list of all the players that are currently taking part in the minigame. The `entity` variable type can store the UUID of any entity, but it can only save one entity at a time. This is where the `list` type comes into play, because it can store any amount of values. We also have to specify, which type will be saved in that list, which is done by adding the type (`entity`) in angle brackets: `list<entity>`.<br>
 The following commands adds a variable of that type with the id `kart_minigame_v2:players`: `/var add kart_minigame_v2:players list<entity>`
 
 Suppose we want to put all players (`@a`) into that list. If we use that selector in the immediate value it will, since it doesn't have a limit=1 filter, return something called a stream, which means it will return multiple values at the same time (the players).<br>
