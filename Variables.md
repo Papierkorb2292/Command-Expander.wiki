@@ -79,7 +79,7 @@ A variable can only store variables of the type, that was specified when creatin
 All number types can be casted to each other and when a map or list is casted to a number type, the size of it is used (For lists, the size doesn't include `null` values at the end)
 
 | typename | description |
-| :-: | :-- | :-- |
+| :-: | :-- |
 | byte | Number: 8 bit signed integer | 
 | short | Number: 16 bit signed integer. This type is also used to represent single characters |
 | int | Number: 32 bit signed integer |
