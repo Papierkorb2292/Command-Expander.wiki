@@ -77,6 +77,7 @@ Thus, to send a message to all players in the list, the following command can be
 Every value is of one of the following types and can be casted to the same or other types, which means a new value of the specified type is created from the given value. How that is done depends on the type.<br>
 A variable can only store variables of the type, that was specified when creating the variable. All assigned values are casted to it.<br>
 All number types can be casted to each other and when a map or list is casted to a number type, the size of it is used (For lists, the size doesn't include `null` values at the end)
+
 | typename | description |
 | :-: | :-- | :-- |
 | byte | Number: 8 bit signed integer | 
