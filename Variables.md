@@ -6,11 +6,11 @@ To enable this system, you have to set the gamerule `command_expander:Variables`
 
 The only command specific to the variable system is the `/var` command, which will become available after enabling the variable system.
 
-Every variable has a type that describes the kind of data, which will be stored in the variable. Currently, there are 13 different types to choose from and in this introduction, I'll go over the basics of some of them. For list and explanation of all types, see [Variable Types](#variable-types)
+Every variable has a type that describes the kind of data, which will be stored in the variable. Currently, there are 13 different types to choose from and in this introduction, I'll go over the basics of some of them. For list and description of all types, see [Variable Types](#variable-types)
 
 ## Adding a variable
 
-To add a variable, use the `/var add NAME TYPE` command. A variable name is a unique namespaced id, where the first letter of the namespace or path can be any letter from A to Z (lower or upper case), the symbol $ or an underscore, and all following letters can be one of the already mentioned symbols, a dot or a digit from 0 to 9.<br>
+To add a variable, use the `/var add NAME TYPE` command and similarly, use the `/var remove NAME` command to remove it. A variable name is a unique namespaced id, where the first letter of the namespace or path can be any letter from A to Z (lower or upper case), the symbol $ or an underscore, and all following letters can be one of the already mentioned symbols, a dot or a digit from 0 to 9.<br>
 An example name is: `kart_minigame_v2:player_amount` (Note that if the namespace is omitted (`players`), it'll default to `minecraft`)<br>
 Let's insert that example name in the already mentioned command: `/var add kart_minigame_v2:player_amount TYPE`
 
@@ -23,10 +23,10 @@ Running the `/var get kart_minigame_v2:player_amount` command from earlier now, 
 
 ## Doing basic calculations with variables
 
-That's probably not that impressive, since your already knew what value you assigned to the variable, so let's instead create a command, which will increase the value of the variable by one every time we call it. Firstly, we need the command for the setting the value again: `var set kart_minigame_v2:player_amount VALUE` and will now input something else for the value, which will, instead of being a fixed value, be the current value of the variable plus 1. This is actually very straightforward: All we need to do, is write the variable name, a plus sign, and the value we wan't to add: `/var set kart_minigame_v2:player_amount kart_minigame_v2:player_amount + 1`. If you want it cleaner, you can wrap the value in parentheses: `/var set kart_minigame_v2:player_amount (kart_minigame_v2:player_amount + 1)`. You can also do other operations, like subtract or multiplication by using the corresponding symbols.<br>
+That's probably not that impressive, since your already knew what value you assigned to the variable, so let's instead create a command, which will increase the value of the variable by one every time we call it. Firstly, we need the command for the setting the value again: `var set kart_minigame_v2:player_amount VALUE` and will now input something else for the value, which will, instead of being a fixed value, be the current value of the variable plus 1. This is actually very straightforward: All we need to do, is write the variable name, a plus sign, and the value we want to add: `/var set kart_minigame_v2:player_amount kart_minigame_v2:player_amount + 1`. If you want it cleaner, you can wrap the value in parentheses: `/var set kart_minigame_v2:player_amount (kart_minigame_v2:player_amount + 1)`. You can also do other operations, like subtract or multiplication by using the corresponding symbols.<br>
 Like with mathematical expressions, you can add as many operations as you like and also use parentheses to do some operations before others. For example, we can also multiply the value by 2 after increasing it in the same command: `/var set kart_minigame_v2:player_amount (kart_minigame_v2:player_amount + 1) * 2`. The parentheses are needed here, because multiplication would otherwise be evaluated before the addition and thus result in just increasing the value of the variable by two.<br>
 It's also possible to use other variables in these calculations and they can be used multiple times.<br>
-These calculations are called immediate values, any immediate value can be used with the `/var get` command and there's a whole chapter for them [here](#immediate-values), but I'll also explain a bit more about them later in the introduction.
+These calculations are called Immediate Values, any Immediate Value can be used with the `/var get` command and there's a whole chapter for them [here](#immediate-values), but I'll also explain a bit more about them later in the introduction.
 <br>
 <br>
 <br>
@@ -34,9 +34,9 @@ We can now increase and decrease the player amount, but the variable is still mo
 
 ## Using a variable in JSON Text
 
-To use a variable in a JSON Text, the `variable` property can be used, which specifies an immediate value. This JSON Text will display the value of our `kart_minigame_v2:player_amount` variable: `{"variable":"kart_minigame_v2:player_amount"}`. It can be nicely displayed in the actionbar like so: `/title @a actionbar [{"text":"There is/are currently "},{"variable":"kart_minigame_v2:player_amount"}, {"text":" player(s)"}]`, which will show the player the following text: "There is/are currently 0 player(s)" (the number would be different when other values are stored in the variable).
+To use a variable in a JSON Text, the `variable` property can be used, which specifies an Immediate Value. This JSON Text will display the value of our `kart_minigame_v2:player_amount` variable: `{"variable":"kart_minigame_v2:player_amount"}`. It can be nicely displayed in the actionbar like so: `/title @a actionbar [{"text":"There is/are currently "},{"variable":"kart_minigame_v2:player_amount"}, {"text":" player(s)"}]`, which will show the player the following text: "There is/are currently 0 player(s)" (the number would be different when other values are stored in the variable).
 
-This JSON Text also supports the `separator` property, which works like when displaying NBT in JSON Text, in case the immediate value returns multiple results (which I'll explain more about later).
+This JSON Text also supports the `separator` property, which works like when displaying NBT in JSON Text, in case the Immediate Value returns multiple results (which I'll explain more about later).
 
 ## Type lowering
 
@@ -46,10 +46,10 @@ Theres a specific order for type lowering such that for example the `int` type w
 
 ## Conditions with variables
 
-Of course it's important to be able to conditionally run a command depending on the value of a variable. This can be done with `execute if|unless var ...`. This command first expects an immediate value, whose value will be tested. It then has two options (`any` and `all`), which will only become relevant later with multiple results of an immediate value; for now, both do the same. Afterwards, there are three different tests that can be done:
-- `match VALUE` this checks whether the result of the first immediate value is equal to the result of the second
-- `of_type TYPE` this checks whether the result of the immediate value is of the specified type, this includes if the result can be lowered to the specified type
-- `in_range RANGE` this checks whether the double value of the result of the immediate value is in the specified range
+Of course it's important to be able to conditionally run a command depending on the value of a variable. This can be done with `execute if|unless var ...`. This command first expects an Immediate Value, whose value will be tested. It then has two options (`any` and `all`), which will only become relevant later with multiple results of an Immediate Value; for now, both do the same. Afterwards, there are three different tests that can be done:
+- `match VALUE` this checks whether the result of the first Immediate Value is equal to the result of the second
+- `of_type TYPE` this checks whether the result of the Immediate Value is of the specified type, this includes if the result can be lowered to the specified type
+- `in_range RANGE` this checks whether the double value of the result of the Immediate Value is in the specified range
 
 Afterwards, the `execute` command can continue like normal.
 
@@ -60,14 +60,73 @@ If for example we want to run a command once the amount of players has reached t
 Let's say we want to also have a list of all the players that are currently taking part in the minigame. The `entity` variable type can store the UUID of any entity, but it can only save one entity at a time. This is where the `list` type comes into play, because it can store any amount of values. We also have to specify, which type will be saved in that list, which is done by adding the type (`entity`) in angle brackets: `list<entity>`.<br>
 The following command adds a variable of that type with the id `kart_minigame_v2:players`: `/var add kart_minigame_v2:players list<entity>`
 
-Suppose we want to put all players (`@a`) into that list. If we use that selector in the immediate value it will, since it doesn't have a limit=1 filter, return something called a stream, which means it will return multiple values at the same time (the players).<br>
-A stream in an immediate value can be of any type and it's also possible to do operations on it. If we have a stream in one operand and the other operand is a single value, the operation will be done for every value in that stream. If we have streams in multiple operands, the operation will be done, until one stream no longer has any next values. The `execute if|unless var` uses the `any|all` option to decide, whether only a single value has to match the condition or all values of it have to match the condition.
+In an Immediate Value, a list can be specified in curly brackets. All entries in the curly brackets are Immediate Values themselves and need to be separated with a comma. Lists can also be added to get a list with all entries of the first list followed by all entries of the second list and be subtracted to get a list will all entries of the first list that aren't contained in the second list.
+
+Suppose we want to put all players (`@a`) into that list. If we use that selector in the Immediate Value it will, since it doesn't have a limit=1 filter, return something called a stream, which means it can return multiple values at the same time (the players). It is important, that not all streams have multiple values, they can also be empty or only have one value. When streams only have one value, they still behave different to other single values:<br>
+A stream in an Immediate Value can be of any type and it's also possible to do operations on it. If we have a stream in one operand and the other operand is a single value, the operation will be done for every value in that stream. If we have streams in multiple operands, the operation will be done, until one stream no longer has any next value. The `execute if|unless var` uses the `any|all` option to decide, whether only a single value has to match the condition or all values of it have to match the condition.
 
 It's not possible to directly assign that stream to our list variable. Instead, we need to put all values of the stream in a list first by using the `collect` function. This is done by first typing `collect` and then putting the parameter, `@a`, in parentheses after it: `collect(@a)`<br>
 That value can now be assigned to the variable and will update it to a list of all players, who are currently in the world.
+<br>
+<br>
+Suppose we now want to send a message to all players in that list: Immediate Values can be used anywhere a selector can be used in commands by putting the Immediate Value in parentheses and replacing the selector with it. These Immediate Values have to either return an entity or a stream of entities, so we first need to get a stream of all entities in the list. Like with NBT Paths, this is done by adding `[]` after the list, so the Immediate Value to get all values in the variable would be `kart_minigame_v2:players[]`. Again similar to NBT Paths, an index can also be specified in the square brackets to get the value in list at that index. That index can also be any Immediate Value and, if the index is a stream, a stream of all the values in the list corresponding to the indices in the stream will be returned.<br>
+Thus, to send a message to all players in the list, the following command can be used: `/tellraw (kart_minigame_v2:players[]) "The game will start soon"`
 
 # Variable Types
+
+Every value is of one of the following types and can be casted to the same or other types, which means a new value of the specified type is created from the given value. How that is done depends on the type.<br>
+A variable can only store variables of the type, that was specified when creating the variable. All assigned values are casted to it.<br>
+All number types can be casted to each other and when a map or list is casted to a number type, the size of it is used (For lists, the size doesn't include `null` values at the end)
+| typename | description |
+| :-: | :-- | :-- |
+| byte | Number: 8 bit signed integer | 
+| short | Number: 16 bit signed integer. This type is also used to represent single characters |
+| int | Number: 32 bit signed integer |
+| long | Number: 64 bit signed integer |
+| float | Number: 32 bit floating point |
+| double | Number: 64 bit floating point |
+| entity | A UUID. When casting to a number type, the least significant bits are used |
 TODO
+
+## Type Lowering
+
+Many operations need all operands to be of the same type. This is called Type Lowering and is done by looking up the least common ancestor in the graph below and casting to it. `T`, `K` and `V` are placeholders for any types.
+
+```mermaid
+graph LR;
+    it[iterator&ltT&gt]
+    map[map&ltK, V&gt]
+    list[list&ltT&gt]
+    entry[entry&ltK, V&gt]
+    it --> |if T is entry&ltK, V&gt| map
+    it --> |if T is not entry| list
+    map --> |let T be entry&ltK, V&gt| list
+    string --> |let T be short| list
+    list --> |length| int
+    byte --> short
+    short --> int
+    int --> long
+    entity --> |least significant bits| long
+    long --> float
+    float --> double
+    pos --> |squared distance to origin| double
+```
 
 # Immediate Values
 TODO
+
+# Variable Paths
+
+Variable Paths make it possible to set or remove specific children of variables (for example some entries of a list) instead of the whole variable and are thus used in `/var set` and `/var remove`.<br>
+The syntax is similar to Immediate Values, but they only allow indexing and functions that access children of a variable (for example the `x` function, which accesses the first component of a position). The indices themselves can still be Immediate Values.
+
+For example, the following command removes the second value in the `my_list` variable: `/var remove my_list[1]` (Removing a value in a list will effectively make it null).
+
+Since the indices are still Immediate Values, it's possible that a Variable Path targets multiple values at the same time. If such a variable path is used in `/var remove` all targeted variables will be removed. If such a variable path is used in `/var set PATH VALUE` and the Immediate Value doesn't return a stream, that same value will be assigned to all targeted variables. If however the Immediate Value does return a stream, like with operations, the targeted variables will each be assigned one of the values of the returned stream, until there are no values or targeted variables left. It is not possible to assign a stream to a single variable.
+
+# Variable Bindings
+
+An important part of the variable system is the ability to update variables according to scoreboard criteria. Any number variable can bound to a scoreboard criterion and will update when the criterion is triggered by any player. Additionally, a map with entity keys and number values can be bound  to a scoreboard criterion and only the value that is mapped to the player, who triggered the criterion, will be updated.
+
+The command `/var bind PATH CRITERIA` can be used to add variable bindings and `/var unbind PATH CRITERIA` to remove them. All indices in the path will only be computed once, when the command is executed. The value of the variable that the path uses can change and the binding will automatically update to the new value.<br>
+Multiple criteria can be specified at the same time by using wildcards with `*`. For example `/var bind my_var minecraft.used:*` will bind the `my_var` variable to all criteria that start with `minecraft.used:`.
