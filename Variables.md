@@ -76,22 +76,26 @@ Thus, to send a message to all players in the list, the following command can be
 
 Every value is of one of the following types and can be casted to the same or other types, which means a new value of the specified type is created from the given value. How that is done depends on the type.<br>
 A variable can only store variables of the type, that was specified when creating the variable. All assigned values are casted to it.<br>
-All number types can be casted to each other and when a map or list is casted to a number type, the size of it is used (For lists, the size doesn't include `null` values at the end)
+All number types can be casted to each other.
 
 | typename | description |
 | :-: | :-- |
-| byte | Number: 8 bit signed integer | 
-| short | Number: 16 bit signed integer. This type is also used to represent single characters |
-| int | Number: 32 bit signed integer |
-| long | Number: 64 bit signed integer |
-| float | Number: 32 bit floating point |
-| double | Number: 64 bit floating point |
-| entity | A UUID. When casting to a number type, the least significant bits are used |
+| `byte` | Number: 8 bit signed integer | 
+| `short` | Number: 16 bit signed integer. This type is also used to represent single characters |
+| `int` | Number: 32 bit signed integer |
+| `long` | Number: 64 bit signed integer |
+| `float` | Number: 32 bit floating point |
+| `double` | Number: 64 bit floating point |
+| `entity` | A UUID. When casting to a number type, the least significant bits are used |
+| `pos` | A three dimensional vector of double values. When casting to a number type, the squared distance to the origin is used. To access the three components, the `x`, `y` and `z` functions can be used |
+| `list<T>` | An ordered list of values of any type T. It ends at the last entry, which isn't null.<br> When casting to a number type, the size is used. `list<short>` values can be casted to `string`s, where each character of the string has the value of the list entry. A `list<entry<K, V>>` value can be casted to a `map<K, V>` with all entries present in the list. A `list<T>` can be casted to an `iterator<T>`, which will go through all values of the list in order.<br> It is indexable with integers.<br> List values can be added to make a list with all values of the first list followed by all values of the second list and subtracted to make a list with all values of the first list which aren't present in the second list |
+| `map<K, V>` | 
+
 TODO
 
 ## Type Lowering
 
-Many operations need all operands to be of the same type. This is called Type Lowering and is done by looking up the least common ancestor in the graph below and casting to it. `T`, `K` and `V` are placeholders for any types.
+Many operations need all operands to be of the same type. This is called Type Lowering and is done by looking up the least common ancestor in the graph below and casting to it.
 
 ```mermaid
 graph LR;
@@ -103,14 +107,14 @@ graph LR;
     it --> |if T is not entry| list
     map --> |let T be entry&ltK, V&gt| list
     string --> |let T be short| list
-    list --> |length| int
+    list --> int
     byte --> short
     short --> int
     int --> long
-    entity --> |least significant bits| long
+    entity --> long
     long --> float
     float --> double
-    pos --> |squared distance to origin| double
+    pos --> double
 ```
 
 # Immediate Values
@@ -119,7 +123,7 @@ TODO
 # Variable Paths
 
 Variable Paths make it possible to set or remove specific children of variables (for example some entries of a list) instead of the whole variable and are thus used in `/var set` and `/var remove`.<br>
-The syntax is similar to Immediate Values, but they only allow indexing and functions that access children of a variable (for example the `x` function, which accesses the first component of a position). The indices themselves can still be Immediate Values.
+The syntax is similar to Immediate Values, but they only allow indexing and functions that access children of a variable (`x`, `y`, `z`, `key` and `value`). The indices themselves can still be Immediate Values.
 
 For example, the following command removes the second value in the `my_list` variable: `/var remove my_list[1]` (Removing a value in a list will effectively make it null).
 
