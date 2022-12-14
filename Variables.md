@@ -34,7 +34,7 @@ We can now increase and decrease the player amount, but the variable is still mo
 
 ## Using a variable in JSON Text
 
-To use a variable in a JSON Text, the `variable` property can be used, which specifies an Immediate Value. This JSON Text will display the value of our `kart_minigame_v2:player_amount` variable: `{"variable":"kart_minigame_v2:player_amount"}`. It can be nicely displayed in the actionbar like so: `/title @a actionbar [{"text":"There is/are currently "},{"variable":"kart_minigame_v2:player_amount"}, {"text":" player(s)"}]`, which will show the player the following text: "There is/are currently 0 player(s)" (the number would be different when other values are stored in the variable).
+To use a variable in a JSON Text, the `variable` property can be used, which specifies an Immediate Value that has to return a value of the `string` type, which stores a sequence of characters. To convert a number to a string, we can use the `toString` function, which is done by first typing `toString` and then putting the number in parentheses after it. This JSON Text will display the value of our `kart_minigame_v2:player_amount` variable: `{"variable":"toString(kart_minigame_v2:player_amount)"}`. It can be nicely displayed in the actionbar like so: `/title @a actionbar [{"text":"There is/are currently "},{"variable":"toString(kart_minigame_v2:player_amount)"}, {"text":" player(s)"}]`, which will show the player the following text: "There is/are currently 0 player(s)" (the number would be different when other values are stored in the variable).
 
 This JSON Text also supports the `separator` property, which works like when displaying NBT in JSON Text, in case the Immediate Value returns multiple results (which I'll explain more about later).
 
@@ -78,7 +78,7 @@ Every value is of one of the following types and can be casted to the same or ot
 A variable can only store variables of the type, that was specified when creating the variable. All assigned values are casted to it.<br>
 All number types can be casted to each other.
 
-| typename | description |
+| type | description |
 | :-: | :-- |
 | `byte` | Number: 8 bit signed integer | 
 | `short` | Number: 16 bit signed integer. This type is also used to represent single characters |
@@ -88,14 +88,15 @@ All number types can be casted to each other.
 | `double` | Number: 64 bit floating point |
 | `entity` | A UUID. When casting to a number type, the least significant bits are used |
 | `pos` | A three dimensional vector of double values. When casting to a number type, the squared distance to the origin is used. To access the three components, the `x`, `y` and `z` functions can be used |
-| `list<T>` | An ordered list of values of any type T. It ends at the last entry, which isn't null.<br> When casting to a number type, the size is used. `list<short>` values can be casted to `string`s, where each character of the string has the value of the list entry. A `list<entry<K, V>>` value can be casted to a `map<K, V>` with all entries present in the list. A `list<T>` can be casted to an `iterator<T>`, which will go through all values of the list in order.<br> It is indexable with integers.<br> List values can be added to make a list with all values of the first list followed by all values of the second list and subtracted to make a list with all values of the first list which aren't present in the second list |
-| `map<K, V>` | 
-
-TODO
+| `list<T>` | An ordered list of values of any type T. It ends at the last entry, which isn't null.<br> When casting to a number type, the size is used. `list<short>` values can be casted to `string`s, where each character of the string has the value of the list entry. A `list<entry<K, V>>` value can be casted to a `map<K, V>` with all entries present in the list. A list can be casted to an iterator, which will cast and go through all values of the list at that time (later changes to the list don't affect the iterator) in order.<br> It is indexable with integers.<br> List values can be added to make a list with all values of the first list followed by all values of the second list and subtracted to make a list with all values of the first list which aren't present in the second list |
+| `map<K, V>` | Maps values of type K to values of type V.<br> When casting to a number type, the amount of entries is used. Can be casted to a list of entries to get a list of all entries of the map, where the keys and values are casted accordingly. Can be casted to `iterator<entry<K, V>>`, which is equivalent to casting to a list first and then casting to that iterator.<br> It is indexable with values of type `K`.<br> Map values can be added to make a map with all entries of the first and second map. When both maps contain mappings for the same key, the second mapping will be used |
+| `entry<K, V>` | Stores a pair of the values `K` and `V`. This is used when a map is represented as a list of entries, where the keys are of type `K` and the values of type `V`. When it is casted to a number, the number representation of the second value of it (of type `V`) will be used |
+| `iterator<T>` |  Represents a series of values of T, which don't have to be calculated and stored all at once like in a list. Each value is only accessible once. When casting to a number type, the amount of values in the iterator is used. It can be casted to other iterators, which will apply that cast to all generated values of the iterator once they are requested. When values are requested from the new iterator, they will also be removed the old iterator and the other way around. Casting to the same iterator type will have no effect. An iterator can be casted to a list, which will go through and contain all values of the iterator. An iterator of entries can be casted to a map, which will contain all entries of the iterator casted to the according type. Later entries override earlier entries with the same key. After any successful casts to something other than an iterator, the iterator will be empty. When such a cast failed, all values up to and including the failing value will be removed. |
+| `string` | Represents a sequence of characters, which can also be used in JSON Texts. It can be casted to a list of number variables, where each entry will represent the value of the according character in the string. Additionally, it can be casted to a number to get the length of the string |
 
 ## Type Lowering
 
-Many operations need all operands to be of the same type. This is called Type Lowering and is done by looking up the least common ancestor in the graph below and casting to it.
+Many operations need all operands to be of the same type. This is called Type Lowering and is done by looking up the least common ancestor in the graph below and casting to it. When the main types are the same, the children types will be Type Lowered too and if and only if they have no common ancestor, like with `list<int>` and `list<entry<int, int>>`, the Type Lowering of the parent type will continue (in the example, it would result in `int`)
 
 ```mermaid
 graph LR;
@@ -118,8 +119,26 @@ graph LR;
 ```
 
 # Immediate Values
-TODO
 
+Immediate Values are used everywhere a variable command expects some value. They can do a few arithmetic and logical operations and also call many different functions.<br>
+Everything they do can be broken down into six parts:
+- Loading a value. This includes for example getting the value of a variable or loading a number that is part of the Immediate Value.
+- Creating a list, map entry or map out of other values.
+- Accessing the child of a value by using another value as an index
+- Combining two values with an operator. This includes for example adding, subtracting or multiplying and is done by putting the according operator symbol in between the two values.
+- Calling a function, which returns a value and can have other values as parameters
+- Casting a value
+
+## Loading a value
+
+There are different kind of values that can be loaded:
+- To load a variable, simply type the id of the variable (if no namespace is specified, it defaults to `minecraft`).
+- To load a fixed number, directly type the number. If the number has a radix point, it defaults to `double`, otherwise `int`. All numbers can have signs. To specify a hexadecimal number, prefix it with `0x` (it can still have a radix point).  To specify a binary number, prefix it with `0b`. To specify an octal number, prefix it with `0`.<br>
+To specify a number of type `long`, suffix it with `L` or `l`. The following suffixes only apply to decimal numbers: To specify a number of type `float`, suffix it with `F` or `f`. To specify a number of type `byte`, suffix it with `B` or `b`. To specify a number of type `short`, suffix it with `S` or `s`.
+- To load a string, put it in double quotation marks. A string allows the same escaped characters as a single character.
+- To load a single character, put it in single quotation marks. The following escaped characters are allowed: "\t", "\b", "\n", "\r", "\f", "\\", "\uXXXX" (With a four digit hexadecimal number XXXX), the escaped quotation mark.
+- To load a null value, type `null`
+- To load the entities a selector targets, type the selector. If the selector has the filter `limit=1`, it will return a single value or throw, if no entity was found. If the selector doesn't have that filter, a stream for all entities is returned.
 # Variable Paths
 
 Variable Paths make it possible to set or remove specific children of variables (for example some entries of a list) instead of the whole variable and are thus used in `/var set` and `/var remove`.<br>
