@@ -160,7 +160,7 @@ Immediate values support the following operators. Operators with a higher order 
 | order | operators |
 | --- | --- |
 | 0 | `::` (the range operator, it returns a stream counting up from the integer value of the left operand to the integer value of the right operand in steps of 1 ) |
-| 1 | `|` (Bitwise-ORs both operands) |
+| 1 | `\|` (Bitwise-ORs both operands) |
 | 2 | `^` (Bitwise-XORs both operands) |
 | 3 | `&` (Bitwise-ANDs both operands) |
 | 4 ||
