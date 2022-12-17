@@ -120,12 +120,13 @@ graph LR;
 
 # Immediate Values
 
-Immediate Values are used everywhere a variable command expects some value. They can do a few arithmetic and logical operations and also call many different functions.<br>
-Everything they do can be broken down into six parts:
+Immediate Values are used everywhere a variable command expects some value. They can do a few arithmetic and logical operations and also call many different functions. Like with mathematical expressions, Immediate Values can be put into parentheses, so everything inside the parentheses is calculated before operators affecting the result.<br>
+Everything they do can be broken down into seven parts:
 - Loading a value. This includes for example getting the value of a variable or loading a number that is part of the Immediate Value.
 - Creating a list, map entry or map out of other values.
 - Accessing the child of a value by using another value as an index
 - Combining two values with an operator. This includes for example adding, subtracting or multiplying and is done by putting the according operator symbol in between the two values.
+- Inverting a number
 - Calling a function, which returns a value and can have other values as parameters
 - Casting a value
 
@@ -139,6 +140,43 @@ To specify a number of type `long`, suffix it with `L` or `l`. The following suf
 - To load a single character, put it in single quotation marks. The following escaped characters are allowed: "\t", "\b", "\n", "\r", "\f", "\\", "\uXXXX" (With a four digit hexadecimal number XXXX), the escaped quotation mark.
 - To load a null value, type `null`
 - To load the entities a selector targets, type the selector. If the selector has the filter `limit=1`, it will return a single value or throw, if no entity was found. If the selector doesn't have that filter, a stream for all entities is returned.
+
+## Putting values into another structure
+
+To create a map entry, with the key `KEY` and the value `VALUE`, where `KEY` and `VALUE` are also Immediate Values, use the following: `{ KEY: VALUE }`<br>
+To create a list with the elements `ENTRY_1`, `ENTRY_2`, ..., `ENTRY_N`, where all elements are also Immediate Values, use the following: `{ ENTRY_1, ENTRY_2, ..., ENTRY_N }`<br>
+To create a map, create a list, whose contents are map entries. The result will automatically be made to a map with the according entries.
+
+## Indexing
+
+To index any indexable value (maps and lists), square brackets are put after the value. If the square brackets don't contain anything, all contents of the value are returned in a stream (entries for maps). If the square brackets contain an index value, that value will be casted to the index type of the value and the corresponding content of the indexable value is returned. If the index value is a stream, all elements of the stream will be looked up and a stream of the results is returned.
+
+For lists of maps, a question mark can be put after an index of the `map` type, which means that all content that contains the same or more entries as the index is returned as a stream. This is similar to using a compound as index in NBT paths.<br>
+Also for lists, two dots can be put after an index (unless it is already suffixed with `?`), to get all values with an index of that or higher in a stream.
+
+## Operators
+
+Immediate values support the following operators. Operators with a higher order are calculated first and all operators use Type Lowering. All bitwise operators only work with whole number types (`byte`, `short`, `int`, `long`)
+| order | operators |
+| --- | --- |
+| 0 | `::` (the range operator, it returns a stream counting up from the integer value of the left operand to the integer value of the right operand in steps of 1 ) |
+| 1 | `|` (Bitwise-ORs both operands) |
+| 2 | `^` (Bitwise-XORs both operands) |
+| 3 | `&` (Bitwise-ANDs both operands) |
+| 4 ||
+| 5 ||
+| 6 | `<<` (Bitwise-left-shifts the left operand by the right operand)<br>`>>`(Bitwise-right-shifts the left operand by the right operand) |
+| 7 | `+` (adds both operands. Only for numbers, strings, lists, positions and maps)<br>`-` (subtracts the right operand from the left operand. Only for numbers, lists and positions) |
+| 8 | `*` (multiplies both operands. Only for numbers and positions)<br>`/` (divides the left operand by the right operand. Only for numbers) |
+
+## Inverting a number
+
+To invert any number value, put a `-` in front of it.
+
+## Calling a function
+
+TODO
+
 # Variable Paths
 
 Variable Paths make it possible to set or remove specific children of variables (for example some entries of a list) instead of the whole variable and are thus used in `/var set` and `/var remove`.<br>
