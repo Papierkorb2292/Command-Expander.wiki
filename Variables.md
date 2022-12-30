@@ -78,6 +78,9 @@ Every value is of one of the following types and can be casted to the same or ot
 A variable can only store variables of the type, that was specified when creating the variable. All assigned values are casted to it.<br>
 All number types can be casted to each other.
 
+<details>
+<summary>Click to expand list of all types</summary>
+
 | type | description |
 | :-: | :-- |
 | `byte` | Number: 8 bit signed integer | 
@@ -93,6 +96,7 @@ All number types can be casted to each other.
 | `entry<K, V>` | Stores a pair of the values `K` and `V`. This is used when a map is represented as a list of entries, where the keys are of type `K` and the values of type `V`. When it is casted to a number, the number representation of the second value of it (of type `V`) will be used |
 | `iterator<T>` |  Represents a series of values of T, which don't have to be calculated and stored all at once like in a list. Each value is only accessible once. When casting to a number type, the amount of values in the iterator is used. It can be casted to other iterators, which will apply that cast to all generated values of the iterator once they are requested. When values are requested from the new iterator, they will also be removed the old iterator and the other way around. Casting to the same iterator type will have no effect. An iterator can be casted to a list, which will go through and contain all values of the iterator. An iterator of entries can be casted to a map, which will contain all entries of the iterator casted to the according type. Later entries override earlier entries with the same key. After any successful casts to something other than an iterator, the iterator will be empty. When such a cast failed, all values up to and including the failing value will be removed. |
 | `string` | Represents a sequence of characters, which can also be used in JSON Texts. It can be casted to a list of number variables, where each entry will represent the value of the according character in the string. Additionally, it can be casted to a number to get the length of the string |
+</details>
 
 ## Type Lowering
 
@@ -175,7 +179,40 @@ To invert any number value, put a `-` in front of it.
 
 ## Calling a function
 
-TODO
+A function takes other Immediate Values as parameters and returns a new value according to the function. To call a function, write the function name and put all parameters separated by a comma in parentheses after it. Example: `min(1+2,2+3)` This will return the smaller value of both parameters (Type Lowered to a number), which results in `3` for the example. Almost all of Java's math functions are available (like `min`), some of Minecraft's helper functions (like `lerp`) and some functions specific to the variable system (like `key`).
+
+<details>
+<summary>Click to expand a list of all functions</summary>
+
+A `DoubleUnary` function casts the input to `double` and returns a value of type `double`.<br>
+A `DoubleBinary` function casts both inputs to `double` and returns a value of type `double`.<br>
+A `FloatingPointUnary` function casts the input to the next floating point ancestor (`float` or `double`) in the Type Lowering graph and returns a value of that same type.<br>
+A `FloatingPointBinary` function Type Lowers both inputs to the next floating point ancestor in the Type Lowering graph and returns a value of that same type.<br>
+A `IntegerBinary` function Type Lowers both inputs to the next whole-number-type ancestor (`int` or `long`) in the Type Lowering graph and returns a value of that same type.<br>
+A `StandardNumberBinary` function Type Lowers both inputs to the next number type ancestor (`int`, `long`, `float` or `double`) in the Type Lowering graph and returns a value of that same type.<br>
+A `FloatingPointTernary` function Type Lowers all three inputs to the next floating point ancestor in the Type Lowering graph and returns a value of that same type.<br>
+
+| function | description |
+| --- | --- |
+| sin(x) | `DoubleUnary`: Calls Java's `Math.sin` |
+| cos(x) | `DoubleUnary`: Calls Java's `Math.cos` |
+| tan(x) | `DoubleUnary`: Calls Java's `Math.tan` |
+| asin(x) | `DoubleUnary`: Calls Java's `Math.asin` |
+| acos(x) | `DoubleUnary`: Calls Java's `Math.acos` |
+| atan(x) | `DoubleUnary`: Calls Java's `Math.atan` |
+| radians(x) | `DoubleUnary`: Calls Java's `Math.toRadians` |
+| sin(x) | `DoubleUnary`: Calls Java's `Math.sin` |
+| sin(x) | `DoubleUnary`: Calls Java's `Math.sin` |
+| sin(x) | `DoubleUnary`: Calls Java's `Math.sin` |
+
+
+
+
+
+
+
+
+</details>
 
 # Variable Paths
 
