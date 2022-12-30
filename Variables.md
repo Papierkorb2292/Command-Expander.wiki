@@ -201,15 +201,25 @@ A `FloatingPointTernary` function Type Lowers all three inputs to the next float
 | acos(x) | `DoubleUnary`: Calls Java's `Math.acos` |
 | atan(x) | `DoubleUnary`: Calls Java's `Math.atan` |
 | radians(x) | `DoubleUnary`: Calls Java's `Math.toRadians` |
-| sin(x) | `DoubleUnary`: Calls Java's `Math.sin` |
-| sin(x) | `DoubleUnary`: Calls Java's `Math.sin` |
-| sin(x) | `DoubleUnary`: Calls Java's `Math.sin` |
-
-
-
-
-
-
+| degrees(x) | `DoubleUnary`: Calls Java's `Math.toDegrees` |
+| exp(x) | `DoubleUnary`: Calls Java's `Math.exp` |
+| log(x) | `DoubleUnary`: Calls Java's `Math.log` |
+| log10(x) | `DoubleUnary`: Calls Java's `Math.log10` |
+| sqrt(x) | `DoubleUnary`: Calls Java's `Math.sqrt` |
+| cbrt(x) | `DoubleUnary`: Calls Java's `Math.cbrt` |
+| ceil(x) | `DoubleUnary`: Calls Java's `Math.ceil` |
+| floor(x) | `DoubleUnary`: Calls Java's `Math.floor` |
+| rint(x) | `DoubleUnary`: Calls Java's `Math.rint` (Returns the closest double value to `x` that is equal to a mathematical integer. If two values are equally close, returns the even one) |
+| sinh(x) | `DoubleUnary`: Calls Java's `Math.sinh` |
+| cosh(x) | `DoubleUnary`: Calls Java's `Math.cosh` |
+| tanh(x) | `DoubleUnary`: Calls Java's `Math.tanh` |
+| expm1(x) | `DoubleUnary`: Calls Java's `Math.expm1` (Returns `e^x-1`. For values of `x` near 0, `expm1(x)+1 is closer to `e^x` than `exp(x)`) |
+| log1p(x) | `DoubleUnary`: Calls Java's `Math.log1p` (Inverse for `expm1`: It calculates `ln(x+1)`) |
+| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
+| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
+| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
+| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
+| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
 
 
 </details>
