@@ -72,6 +72,24 @@ That value can now be assigned to the variable and will update it to a list of a
 Suppose we now want to send a message to all players in that list: Immediate Values can be used anywhere a selector can be used in commands by putting the Immediate Value in parentheses and replacing the selector with it. These Immediate Values have to either return an entity or a stream of entities, so we first need to get a stream of all entities in the list. Like with NBT Paths, this is done by adding `[]` after the list, so the Immediate Value to get all values in the variable would be `kart_minigame_v2:players[]`. Again similar to NBT Paths, an index can also be specified in the square brackets to get the value in list at that index. That index can also be any Immediate Value and, if the index is a stream, a stream of all the values in the list corresponding to the indices in the stream will be returned.<br>
 Thus, to send a message to all players in the list, the following command can be used: `/tellraw (kart_minigame_v2:players[]) "The game will start soon"`
 
+# Var command
+
+The `/var` command is the only command specific to the variable system:
+
+- `/var add <Var> <Type>` adds a new variable with the id `<Var>` and the type `<Type>`. It returns `1` when successfull.
+- `/var remove <Path>` removes all variables targeted by the Variable Path `<Path>`. It returns the amount of removed variables.
+- `/var get <Value>` outputs the result of the Immediate Value `<Value>` and returns the sum of the int values of the result (`0` for null values)
+- `/var set <Path> <Value>` sets all variables targeted by the Variable Path `<Path>` to the values returned by the Immediate Value `<Value>`.<br>If a stream of variables is targeted but only a single value is returned, that value is assigned to all variables. If a stream of variables is targeted and a stream of values is returned, the variables are assigned one value each until no variables or values are left. An error is thrown when only a single variable is targeted but a stream of values is returned.
+- `/var bind <Path> <Criteria>` binds all values targeted by the Variable Path `<Path>` with the specified criteria (see [Variable Bindings](#variable-bindings))
+- `/var unbind <Path> <Criteria>` unbinds all values targeted by the Variable Path `<Path>` with the specified criteria (see [Variable Bindings](#variable-bindings))
+- `/var iterator <Path> <Iterator>` sets all targeted variables to the **same** created iterator.
+
+The following iterators can be created with `/var iterator` (All lengths must be plain positive integers):
+- `rectangle <Axis> <Position> <Length1> <Length2> [hollow]`: Creates an iterator going through all positions in a rectangle starting at `<Position>` with the specified lengths. `<Axis>` specifies the coordinate that is the same for all positions. `<Length1>` and `<Length2>` are assigned to the remaining axis, where `Length1` is before `Length2` when listing the axis in alphabetical order. If `hollow` is added, only the one block wide edge is returned
+- `ellipse <Axis> <Position> <Length1> <Length2> [hollow]`: Creates an iterator going through all positions in an ellipse where `<Position>` is one corner of the ellipse with the specified distances (lengths) to the opposite corner. `<Axis>` specifies the coordinate that is the same for all positions. `<Length1>` and `<Length2>` are assigned to the remaining axis, where `Length1` is before `Length2` when listing the axis in alphabetical order. If `hollow` is added, only blocks are returned, where blocks one further away from the center of the ellipse on both axis are not contained in the ellipse
+- `cuboid <Position> <LenghtX> <LengthY> <LengthZ> [hollow]`: Creates an iterator going through all positions in a cuboid starting at `<Position>` with the specified lengths. If `hollow` is added, only the one block thick surface is returned
+- `ellipsoid <Position> <LengthX> <LengthY> <LengthZ> [hollow]`: Creates an iterator going through all positions in an ellipsoid starting at `<Position>` with the specified distances (lengths) to the opposite corner. If `hollow` is added, only blocks are returned, where blocks one further away from the center of the ellipsoid on all three axis are not contained in the ellipsoid
+
 # Variable Types
 
 Every value is of one of the following types and can be casted to the same or other types, which means a new value of the specified type is created from the given value. How that is done depends on the type.<br>
@@ -216,13 +234,50 @@ A `FloatingPointTernary` function Type Lowers all three inputs to the next float
 | expm1(x) | `DoubleUnary`: Calls Java's `Math.expm1` (Returns `e^x-1`. For values of `x` near 0, `expm1(x)+1 is closer to `e^x` than `exp(x)`) |
 | log1p(x) | `DoubleUnary`: Calls Java's `Math.log1p` (Inverse for `expm1`: It calculates `ln(x+1)`) |
 | round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
-| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
-| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
-| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
-| round(x) | `FloatingPointUnary`: Calls Java's overload of `Math.round` according to the input type |
-
+| nextUp(x) | `FloatingPointUnary`: Calls Java's overload of `Math.nextUp` according to the input type (Returns the next larger floating point number) |
+| nextDown(x) | `FloatingPointUnary`: Calls Java's overload of `Math.nextDown` according to the input type (Returns the next smaller floating point number |
+| getExponent(x) | `FloatingPointUnary`: Calls Java's overload of `Math.getExponent` according to the input type (The exponent of the floating point number) |
+| ulp(x) | `FloatingPointUnary`: Calls Java's overload of `Math.ulp` according to the input type (Returns the size of an ulp of the argument. An ulp, unit in the last place, of a floating point value is the positive distance between this value and the value next larger in magnitude)|
+| signum(x) | `FloatingPointUnary`: Calls Java's overload of `Math.signum` according to the input type (Returns `0` for `x == 0`, `1` for `x > 0` and `-1` for `x < 0` |
+| wrapDegrees(x) | Wraps the angle `x` in degrees to the interval [-180, 180). Casts the input to the next compatible ancestor (`int`, `float` or `double`) in the Type Lowering graph and returns that same type. |
+| IEEEremainder(f1, f2) | `DoubleBinary`: Calls Java's `Math.IEEEremainder` |
+| atan2(a, b) | `DoubleBinary`: Calls Java's `Math.atan2` |
+| pow(a, b) | `DoubleBinary`: Calls Java's `Math.pow` (Returns `a` to the power of `b`) |
+| hypot(a, b) | `DoubleBinary`: Calls Java's `Math.hypot` (Returns `sqrt(x^2 + y^2)` without intermediate overflow or underflow) |
+| floorDiv(a, b) | `IntegerBinary`: Calls Java's overload of `Math.floorDiv` according to the input type |
+| floorMod(a, b) | `IntegerBinary`: Calls Java's overload of `Math.floorMod` according to the input type |
+| min(a, b) | `StandardNumberBinary`: Calls Java's overload of `Math.min` according to the input type (Returns the smaller of the two parameters) |
+| max(a, b) | `StandardNumberBinary`: Calls Java's overload of `Math.max` according to the input type (Returns the bigger of the two parameters) |
+| copySign(magnitude, sign) | `FloatingPointBinary`: Calls Java's overload of `Math.copySin` according to the input type (Returns the first parameter with the same sign as the second) |
+| nextAfter(start, direction) | `FloatingPointBinary`: Calls Java's overload of `Math.nextAfter` according to the input type |
+| random() | Calls Java's `Math.random()` (Returns a `double` in the interval [0.0, nextDown(1.0)]) |
+| abs(x) | Calls Java's overload of `Math.abs` according to the input type (Returns the absolute value of the input). Casts the input to the next number type ancestor (`int`, `long`, `float` or `double`) in the Type Lowering graph and returns a value of that same type |
+| multiplyHigh(a, b) | Calls Java's `Math.multiplyHigh` (Returns the most significant 64 bits of a 128 bit multiplication of `a` and `b`). Type Lowers both parameters to `long` and returns a value of that same type |
+| scalb(a, b) | Calls Java's overload of `Math.scalb` according to the input type (Returns `a * 2 ^ b` with only one rounding error). Type Lowers both parameters to the next floating point ancestor in the Type Lowering graph and returns a value of that same type |
+| fma(a, b, c) | `FloatingPointTernary`: Calls Java's overload of `Math.fma` (Returns `a + b * c` with only one rounding error) |
+| lerp(delta, start, end) | `FloatingPointTernary`: Calculates `start + delta * (end - start)` (linearly interpolates from `start` to `end` as `delta` goes from 0 to 1) |
+| getLerpProgress(value, start, end) | `FloatingPointTernary`: Calculates `(value - start) / (end - start)` (returns the `delta` of `value = lerp(delta, start, end)` |
+| toString(var) | Returns the string representation of `var` |
+| collect(stream) | If `stream` is a single value, returns a list of only that value, otherwise returns a list containing all values of the stream |
+| key(entry) | Returns the key of an entry |
+| value(entry) | Returns the value of an entry |
+| normalize(pos) | Returns a normalized position of the input (Divides by the length) |
+| cross(pos1, pos2) | Returns the cross product `pos1 x pos2` |
+| dot(pos1, pos2) | Return the dot product `pos1 * pos2` as `double` |
+| it_copy(it) | Creates a copy of `it`, which is an iterator with the same parameters and the same amount of already consumed values at the time of calling the function. Afterwards, both iterators can be used independently and will return the same values in the same order |
+| it_all(it) | Returns a stream going through all values left in the iterator |
+| it_next(it) | Returns and therby removes the next element of the iterator |
+| it_next(it, n) | Returns a stream of the next `n` values of the iterator, which are consumed when required by the stream |
+| x(pos) | Returns the `x` coordinate of a position |
+| y(pos) | Returns the `y` coordinate of a position |
+| z(pos) | Returns the `z` coordinate of a position |
+| all(v1, v2, v3, v4, ..., vn) | Returns a stream of all parameters. If a parameter is a stream itself, the resulting stream will go through all contents of that stream. Takes any amount of parameters |
 
 </details>
+
+## Casting a value
+
+To cast a value to another type, put that type in parentheses in front of the value (Example: `(int){ 1, 2 }` or `(list<int>){ { 1, 2 }, { 3, 4 } }`).<br> Casts happen before any operators. 
 
 # Variable Paths
 
@@ -239,3 +294,68 @@ An important part of the variable system is the ability to update variables acco
 
 The command `/var bind PATH CRITERIA` can be used to add variable bindings and `/var unbind PATH CRITERIA` to remove them. All indices in the path will only be computed once, when the command is executed. The value of the variable that the path uses can change and the binding will automatically update to the new value.<br>
 Multiple criteria can be specified at the same time by using wildcards with `*`. For example `/var bind my_var minecraft.used:*` will bind the `my_var` variable to all criteria that start with `minecraft.used:`.
+
+# Outside usage of variables
+
+These are the ways variables can be used outside of the `/var` command:
+
+## Variables in JSON-Text
+
+To use a variable in a JSON Text, the `variable` property can be used, which specifies an Immediate Value that has to return a value of type `string`. 
+
+This JSON Text also supports the `separator` property, which works like when displaying NBT in JSON Text, in case the Immediate Value returns a stream.
+
+Example: `/tellraw @s {"variable":"toString(5524-3232)"}`
+
+## Variables in NBT
+
+Every variable can be converted to an NBT Type and used when specifying NBT Data, by putting the Immediate Value as NBT value in parentheses. Example: `{some_data:(collect(my_list[1..]))}`
+
+## Variables in Number Providers
+
+Variables can be used in a Number Provider by specifying the type `command_expander:variable` and setting the `variable` property to an Immediate Value.<br>
+The `reducer` property can be added to specify how a stream should be treated. Possible values for it are: `"sum"` (Uses the sum of all values of the stream), `"avg"` (Uses the average of all values of the stream), `"rnd"` (Uses a randomly chosen value of the stream). The entire stream is always used.<br>
+The `target` property has to be added and specifies an entity from the loot context to be used as `@s` in the value.
+
+Example predicate:
+```json
+{
+  "condition": "value_check",
+  "value": {
+    "type": "command_expander:variable",
+    "variable": "my_list",
+    "target": "this"
+  },
+  "range": 3
+}
+```
+This predicate checks whether the `my_list` variable has a length of `3`.
+
+## Variables in conditions
+
+Variables can be used in `execute` conditions: `execute if|unless var VALUE any|all CONDITION`. If `VALUE` returns a stream, `any|all` specifies, whether any or all values in that stream have to match the condition. It doesn't matter for other Immediate Values.
+
+`CONDITION` can be one of the following:
+- `match VALUE2`: If `VALUE2` is a single value, the other values have to be equal to it. If `VALUE2` is a stream, it has to contain the other values at least once.
+- `of_type TYPE`: `TYPE` must be an ancestor of the values type in the Type Lowering graph.
+- `in_range FLOAT_RANGE`: When casting the value to `double`, it must lie in the specified range.
+
+Example: `execute if var my_list[] any match all(3, 4)` This checks, whether `my_list` contains anything with the value `3` or `4`.
+
+## Variables in 'execute store'
+
+Simply `execute store result|success PATH` will write the corresponding value of the `store` to all variables targeted by the path.
+
+## Variables as arguments in commands
+
+Any selector can be replaced by an Immediate Value in parentheses whose result has to be of type `entity`.<br>
+Example: `/tellraw ((collect(@a) - {@s})[]) "You're not me"` This command sends a message to every player other than `@s`.
+
+Any position or rotation argument can be replaced with an Immediate Variable returning a single value of type `pos`. Returning a stream is only possible for the following commands and may result in unexpected behavior when used anywhere else.
+- `setblock`
+- `tp|teleport` (position and rotation)
+- `summon`
+- `execute positioned|rotated|facing`
+
+Additionally, the entity id of a `summon` command and function id of `function` or `schedule` command can be an Immediate Value whose result is casted to a string. Streams are allowed for `summon` and `function`, but not for `schedule`, where the usage of them results in a defined error.
+
