@@ -295,6 +295,8 @@ An important part of the variable system is the ability to update variables acco
 The command `/var bind PATH CRITERIA` can be used to add variable bindings and `/var unbind PATH CRITERIA` to remove them. All indices in the path will only be computed once, when the command is executed. The value of the variable that the path uses can change and the binding will automatically update to the new value.<br>
 Multiple criteria can be specified at the same time by using wildcards with `*`. For example `/var bind my_var minecraft.used:*` will bind the `my_var` variable to all criteria that start with `minecraft.used:`.
 
+Note: In order for a variable to be bound, it must already have a value other than `null`.
+
 # Outside usage of variables
 
 These are the ways variables can be used outside of the `/var` command:
