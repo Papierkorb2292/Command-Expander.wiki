@@ -83,7 +83,7 @@ The `/var` command is the only command specific to the variable system:
 - `/var bind <Path> <Criteria>` binds all values targeted by the Variable Path `<Path>` with the specified criteria (see [Variable Bindings](#variable-bindings))
 - `/var unbind <Path> <Criteria>` unbinds all values targeted by the Variable Path `<Path>` with the specified criteria (see [Variable Bindings](#variable-bindings))
 - `/var list-namespaces` gives a list of all existing namespaces. Note that namespaces aren't deleted, even if they don't contain any variables, unless they are deleted from the world folder. Returns the amount of namespaces found
-- `/var list <Namespace>` gives a list of all variables inside the specified namespace. Returns the amount of variable found
+- `/var list <Namespace>` gives a list of all variables inside the specified namespace. Returns the amount of variables found
 - `/var iterator <Path> <Iterator>` sets all targeted variables to the **same** created iterator
 
 The following iterators can be created with `/var iterator` (All lengths must be plain positive integers):
