@@ -82,7 +82,9 @@ The `/var` command is the only command specific to the variable system:
 - `/var set <Path> <Value>` sets all variables targeted by the Variable Path `<Path>` to the values returned by the Immediate Value `<Value>`.<br>If a stream of variables is targeted but only a single value is returned, that value is assigned to all variables. If a stream of variables is targeted and a stream of values is returned, the variables are assigned one value each until no variables or values are left. An error is thrown when only a single variable is targeted but a stream of values is returned.
 - `/var bind <Path> <Criteria>` binds all values targeted by the Variable Path `<Path>` with the specified criteria (see [Variable Bindings](#variable-bindings))
 - `/var unbind <Path> <Criteria>` unbinds all values targeted by the Variable Path `<Path>` with the specified criteria (see [Variable Bindings](#variable-bindings))
-- `/var iterator <Path> <Iterator>` sets all targeted variables to the **same** created iterator.
+- `/var list-namespaces` gives a list of all existing namespaces. Note that namespaces aren't deleted, even if they don't contain any variables, unless they are deleted from the world folder. Returns the amount of namespaces found
+- `/var list <Namespace>` gives a list of all variables inside the specified namespace. Returns the amount of variable found
+- `/var iterator <Path> <Iterator>` sets all targeted variables to the **same** created iterator
 
 The following iterators can be created with `/var iterator` (All lengths must be plain positive integers):
 - `rectangle <Axis> <Position> <Length1> <Length2> [hollow]`: Creates an iterator going through all positions in a rectangle starting at `<Position>` with the specified lengths. `<Axis>` specifies the coordinate that is the same for all positions. `<Length1>` and `<Length2>` are assigned to the remaining axis, where `Length1` is before `Length2` when listing the axis in alphabetical order. If `hollow` is added, only the one block wide edge is returned
